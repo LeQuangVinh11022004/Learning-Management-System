@@ -4,13 +4,17 @@ import {
   createInstructorCourse,
   fetchInstructorCourseCategories,
   fetchInstructorCourses,
+  updateInstructorCourse,
 } from "../../api/instructorCourseApi.js";
 import { fetchCurrentUser } from "../../api/studentLibraryApi.js";
 import { getApiErrorMessage } from "../../utils/getApiErrorMessage.js";
 import {
   getInstructorCourseStatus,
+  filterInstructorCourses,
+  getInstructorCourseFormValues,
   validateInstructorCourse,
 } from "../../utils/instructorCourses.js";
+import "../student/StudentLibraryPages.css";
 import "./InstructorCoursesPage.css";
 
 const EMPTY_COURSE = {
@@ -28,6 +32,13 @@ const STATUS_LABELS = {
   pending: "Chờ duyệt",
 };
 
+const STATUS_FILTERS = [
+  ["all", "Tất cả"],
+  ["active", "Đang hoạt động"],
+  ["inactive", "Đã tạm ẩn"],
+  ["pending", "Chờ duyệt"],
+];
+
 function getCourseId(course) {
   const id = course?.id ?? course?._id;
   return id == null ? "" : String(id);
@@ -41,6 +52,9 @@ function InstructorCoursesPage() {
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE);
   const [errors, setErrors] = useState({});
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [editingCourseId, setEditingCourseId] = useState("");
+  const [pendingCourseId, setPendingCourseId] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -106,20 +120,81 @@ function InstructorCoursesPage() {
     };
   }, [navigate]);
 
-  const visibleCourses = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("vi");
-    if (!query) return courses;
-
-    return courses.filter((course) =>
-      (course.title ?? "").toLocaleLowerCase("vi").includes(query),
-    );
-  }, [courses, search]);
+  const visibleCourses = useMemo(
+    () => filterInstructorCourses(courses, { search, status: statusFilter }),
+    [courses, search, statusFilter],
+  );
 
   function updateField(event) {
     const { name, value } = event.target;
     setCourseForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
     setSuccessMessage("");
+  }
+
+  function startEditingCourse(course) {
+    setEditingCourseId(getCourseId(course));
+    setCourseForm(getInstructorCourseFormValues(course));
+    setErrors({});
+    setErrorMessage("");
+    setSuccessMessage("");
+    document
+      .getElementById("instructor-course-form-title")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditingCourse() {
+    setEditingCourseId("");
+    setCourseForm(EMPTY_COURSE);
+    setErrors({});
+    setSuccessMessage("");
+  }
+
+  async function handleToggleCourse(course) {
+    const courseId = getCourseId(course);
+    if (!courseId) return;
+    const nextState = course.isActive === false;
+    if (
+      !window.confirm(
+        nextState
+          ? "Kích hoạt lại khóa học này?"
+          : "Tạm ẩn khóa học này khỏi danh mục?",
+      )
+    ) {
+      return;
+    }
+
+    setErrorMessage("");
+    setSuccessMessage("");
+    setPendingCourseId(courseId);
+    try {
+      await updateInstructorCourse(courseId, {
+        isActive: nextState,
+      });
+      setSuccessMessage(
+        nextState
+          ? "Khóa học đã được kích hoạt lại."
+          : "Khóa học đã được tạm ẩn.",
+      );
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(error, "Không thể cập nhật trạng thái khóa học."),
+      );
+      return;
+    } finally {
+      setPendingCourseId("");
+    }
+
+    try {
+      await loadCourses(userId);
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(
+          error,
+          "Đã cập nhật trạng thái nhưng không thể tải lại danh sách.",
+        ),
+      );
+    }
   }
 
   async function handleSubmit(event) {
@@ -133,20 +208,30 @@ function InstructorCoursesPage() {
 
     setIsSubmitting(true);
     try {
-      await createInstructorCourse({
+      const courseChanges = {
         title: courseForm.title.trim(),
         imageUrl: courseForm.imageUrl.trim(),
         description: courseForm.description.trim(),
         price: Number(courseForm.price),
         discount: Number(courseForm.discount),
         category: courseForm.category,
-        isConfirmed: false,
-        isDeleted: false,
-        isActive: true,
-      });
+      };
+
+      if (editingCourseId) {
+        await updateInstructorCourse(editingCourseId, courseChanges);
+        setSuccessMessage("Thông tin khóa học đã được cập nhật.");
+        setEditingCourseId("");
+      } else {
+        await createInstructorCourse({
+          ...courseChanges,
+          isConfirmed: false,
+          isDeleted: false,
+          isActive: true,
+        });
+        setSuccessMessage("Khóa học đã được gửi và đang chờ duyệt.");
+      }
 
       setCourseForm(EMPTY_COURSE);
-      setSuccessMessage("Khóa học đã được gửi và đang chờ duyệt.");
       try {
         await loadCourses(userId);
       } catch (error) {
@@ -219,7 +304,9 @@ function InstructorCoursesPage() {
               aria-labelledby="instructor-course-form-title"
               className="instructor-course-form"
             >
-              <h2 id="instructor-course-form-title">Tạo khóa học</h2>
+                    <h2 id="instructor-course-form-title">
+                      {editingCourseId ? "Chỉnh sửa khóa học" : "Tạo khóa học"}
+                    </h2>
               <form onSubmit={handleSubmit}>
                 <label>
                   Tên khóa học
@@ -306,8 +393,21 @@ function InstructorCoursesPage() {
                   disabled={isSubmitting || categories.length === 0}
                   type="submit"
                 >
-                  {isSubmitting ? "Đang gửi..." : "Gửi khóa học để duyệt"}
+                  {isSubmitting
+                    ? "Đang lưu..."
+                    : editingCourseId
+                      ? "Lưu thay đổi"
+                      : "Gửi khóa học để duyệt"}
                 </button>
+                {editingCourseId && (
+                  <button
+                    className="instructor-course-form__cancel"
+                    onClick={cancelEditingCourse}
+                    type="button"
+                  >
+                    Hủy chỉnh sửa
+                  </button>
+                )}
                 {categories.length === 0 && (
                   <p className="instructor-course-form__hint">
                     Chưa có danh mục khả dụng để tạo khóa học.
@@ -332,12 +432,31 @@ function InstructorCoursesPage() {
                   />
                 </label>
               </div>
+              <div
+                aria-label="Lọc khóa học theo trạng thái"
+                className="instructor-course-filters"
+                role="group"
+              >
+                {STATUS_FILTERS.map(([value, label]) => (
+                  <button
+                    aria-pressed={statusFilter === value}
+                    className={statusFilter === value ? "is-active" : ""}
+                    key={value}
+                    onClick={() => setStatusFilter(value)}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               {visibleCourses.length === 0 ? (
                 <div className="library-empty">
                   <h3>
                     {courses.length === 0
                       ? "Bạn chưa tạo khóa học nào"
-                      : "Không tìm thấy khóa học"}
+                      : statusFilter !== "all" && !search.trim()
+                        ? `Không có khóa học ${STATUS_LABELS[statusFilter]?.toLowerCase()}`
+                        : "Không tìm thấy khóa học"}
                   </h3>
                   <p>
                     {courses.length === 0
@@ -371,6 +490,33 @@ function InstructorCoursesPage() {
                           </span>
                           <h3>{course.title || "Khóa học"}</h3>
                           <p>{course.category?.name || "Chưa phân loại"}</p>
+                          {getInstructorCourseStatus(course) !== "pending" && (
+                            <div className="instructor-course-card__actions">
+                              <button
+                                disabled={pendingCourseId === courseId}
+                                onClick={() => startEditingCourse(course)}
+                                type="button"
+                              >
+                                Chỉnh sửa
+                              </button>
+                              <Link
+                                to={`/instructor/courses/${encodeURIComponent(courseId)}/curriculum`}
+                              >
+                                Quản lý giáo trình
+                              </Link>
+                              <button
+                                disabled={pendingCourseId === courseId}
+                                onClick={() => handleToggleCourse(course)}
+                                type="button"
+                              >
+                                {pendingCourseId === courseId
+                                  ? "Đang cập nhật..."
+                                  : course.isActive === false
+                                    ? "Kích hoạt lại"
+                                    : "Tạm ẩn"}
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </article>
                     );

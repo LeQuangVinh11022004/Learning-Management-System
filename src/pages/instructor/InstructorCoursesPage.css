@@ -87,6 +87,31 @@
   width: min(100%, 300px);
 }
 
+.instructor-course-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.instructor-course-filters button {
+  padding: 8px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.instructor-course-filters button.is-active {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .instructor-course-list .library-grid {
   margin-top: 20px;
 }
@@ -128,6 +153,42 @@
 .instructor-course-status--pending {
   background: #fef3c7;
   color: #92400e;
+}
+
+.instructor-course-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.instructor-course-card__actions button,
+.instructor-course-card__actions a,
+.instructor-course-form__cancel {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #1d4ed8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.instructor-course-card__actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.instructor-course-form__cancel {
+  justify-self: start;
+  color: #475569;
 }
 
 .instructor-course-list .library-empty {

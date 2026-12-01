@@ -46,7 +46,8 @@ The production application is hosted on Vercel:
   planned sessions while the dashboard is open. Learners who complete a course
   can view a completion certificate and print it or save it as a PDF.
 - Student profile viewing and editing.
-- Instructor course creation and a searchable course list with approval status.
+- Instructor course creation, editing, activation controls, status filtering,
+  and curriculum management for course sections and lessons.
 
 ## Technology
 

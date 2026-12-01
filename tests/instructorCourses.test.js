@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  filterInstructorCourses,
   getInstructorCourseStatus,
+  validateCourseLesson,
+  validateCourseSection,
   validateInstructorCourse,
 } from "../src/utils/instructorCourses.js";
 
@@ -46,6 +49,51 @@ test("rejects whitespace-only fields and out-of-range numbers", () => {
   assert.ok(errors.discount);
 });
 
+test("requires course image and video links to use HTTP or HTTPS", () => {
+  const imageErrors = validateInstructorCourse({
+    title: "Course",
+    imageUrl: "javascript:alert(1)",
+    description: "Description",
+    category: "category-1",
+    price: "100",
+    discount: "0",
+  });
+  assert.match(imageErrors.imageUrl, /HTTP hoặc HTTPS/);
+
+  assert.match(
+    validateCourseLesson({
+      title: "Lesson",
+      description: "Description",
+      videoUrl: "javascript:alert(1)",
+      index: "1",
+    }).videoUrl,
+    /HTTP hoặc HTTPS/,
+  );
+});
+
+test("validates section and lesson ordering and required content", () => {
+  assert.deepEqual(validateCourseSection({ title: "Chapter", index: "2" }), {});
+  assert.ok(validateCourseSection({ title: " ", index: "1.5" }).title);
+  assert.ok(validateCourseSection({ title: "Chapter", index: "1.5" }).index);
+  assert.deepEqual(
+    validateCourseLesson({
+      title: "Lesson",
+      description: "Description",
+      videoUrl: "https://example.com/video",
+      index: "1",
+    }),
+    {},
+  );
+  assert.ok(
+    validateCourseLesson({
+      title: " ",
+      description: "",
+      videoUrl: "not a URL",
+      index: "0",
+    }).videoUrl,
+  );
+});
+
 test("maps course approval and activation flags to readable states", () => {
   assert.equal(getInstructorCourseStatus({ isConfirmed: true }), "active");
   assert.equal(
@@ -53,4 +101,25 @@ test("maps course approval and activation flags to readable states", () => {
     "inactive",
   );
   assert.equal(getInstructorCourseStatus({ isConfirmed: false }), "pending");
+});
+
+test("filters courses by title and approval or activation state", () => {
+  const courses = [
+    { title: "React Basics", isConfirmed: true, isActive: true },
+    { title: "React Advanced", isConfirmed: true, isActive: false },
+    { title: "JavaScript", isConfirmed: false, isActive: true },
+  ];
+
+  assert.deepEqual(
+    filterInstructorCourses(courses, { search: "react", status: "all" }),
+    courses.slice(0, 2),
+  );
+  assert.deepEqual(
+    filterInstructorCourses(courses, { status: "inactive" }),
+    [courses[1]],
+  );
+  assert.deepEqual(
+    filterInstructorCourses(courses, { status: "pending" }),
+    [courses[2]],
+  );
 });

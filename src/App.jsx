@@ -12,6 +12,7 @@ import EnrolledCoursesPage from "./pages/student/EnrolledCoursesPage.jsx";
 import CourseLearningPage from "./pages/student/CourseLearningPage.jsx";
 import CourseCertificatePage from "./pages/student/CourseCertificatePage.jsx";
 import InstructorCoursesPage from "./pages/instructor/InstructorCoursesPage.jsx";
+import InstructorCourseCurriculumPage from "./pages/instructor/InstructorCourseCurriculumPage.jsx";
 import StudyNotesPage from "./pages/student/StudyNotesPage.jsx";
 import ProfilePage from "./pages/student/ProfilePage.jsx";
 import MyReviewsPage from "./pages/student/MyReviewsPage.jsx";
@@ -73,6 +74,10 @@ function App() {
         <Route
           path="/instructor/courses"
           element={<InstructorCoursesPage />}
+        />
+        <Route
+          path="/instructor/courses/:courseId/curriculum"
+          element={<InstructorCourseCurriculumPage />}
         />
         <Route path="/study-notes" element={<StudyNotesPage />} />
         <Route path="/profile" element={<ProfilePage />} />

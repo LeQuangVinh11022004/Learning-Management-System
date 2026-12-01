@@ -53,3 +53,49 @@ export async function createInstructorCourse(course) {
   const response = await api.post("/courses/create", course);
   return response.data?.data ?? response.data;
 }
+
+export async function updateInstructorCourse(courseId, changes) {
+  if (!courseId) {
+    throw new Error("Không tìm thấy mã khóa học để cập nhật.");
+  }
+
+  const response = await api.put(
+    `/courses/update/${encodeURIComponent(courseId)}`,
+    changes,
+  );
+  return response.data?.data ?? response.data;
+}
+
+export async function fetchInstructorCourseById(courseId) {
+  if (!courseId) {
+    throw new Error("Không tìm thấy mã khóa học.");
+  }
+
+  const response = await api.get(
+    `/courses/detail/${encodeURIComponent(courseId)}`,
+  );
+  const course = response.data?.data ?? response.data;
+  if (!course || typeof course !== "object" || Array.isArray(course)) {
+    throw new Error("Dữ liệu khóa học từ máy chủ không hợp lệ.");
+  }
+
+  return course;
+}
+
+export async function createCourseSection(section) {
+  const response = await api.post("/courses/title/create", section);
+  return response.data?.data ?? response.data;
+}
+
+export async function createCourseLesson(lesson) {
+  const response = await api.post("/lessons/create", lesson);
+  return response.data?.data ?? response.data;
+}
+
+export async function deleteCourseLesson(lessonId) {
+  if (!lessonId) {
+    throw new Error("Không tìm thấy mã bài học để xóa.");
+  }
+
+  await api.put(`/lessons/delete/${encodeURIComponent(lessonId)}`);
+}
