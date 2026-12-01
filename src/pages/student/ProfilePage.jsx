@@ -230,6 +230,15 @@ function ProfilePage() {
                 </h2>
                 <p>{user.email || "Chưa có email"}</p>
                 <span>{user.role ?? user.userRole ?? "Học viên"}</span>
+                {String(user.role ?? user.userRole ?? "").toLowerCase() ===
+                  "instructor" && (
+                  <Link
+                    className="library-primary-link instructor-profile-link"
+                    to="/instructor/courses"
+                  >
+                    Quản lý khóa học
+                  </Link>
+                )}
               </div>
             </div>
 

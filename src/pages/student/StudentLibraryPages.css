@@ -2299,6 +2299,11 @@
 
 .library-primary-link:hover {
   background: #1d4ed8;
+}
+
+.instructor-profile-link {
+  margin-top: 12px;
+  align-self: flex-start;
   color: #fff;
 }
 
