@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isLearningPlanSessionOverdue } from "../../utils/learningPlan.js";
 import StudyPlanSessionEditForm from "./StudyPlanSessionEditForm.jsx";
 
 function formatSessionDate(value) {
@@ -38,7 +39,7 @@ function StudyPlanSessionList({
         <li
           className={[
             session.completed ? "is-completed" : "",
-            !session.completed && session.scheduledFor < getTodayValue()
+            isLearningPlanSessionOverdue(session)
               ? "is-overdue"
               : "",
           ]
@@ -72,10 +73,11 @@ function StudyPlanSessionList({
                   <strong>{session.courseTitle}</strong>
                   <small>
                     {formatSessionDate(session.scheduledFor)} ·{" "}
+                    {session.scheduledTime ?? "09:00"} ·{" "}
                     {session.durationMinutes} phút
                     {session.completed
                       ? " · Hoàn thành"
-                      : session.scheduledFor < getTodayValue()
+                      : isLearningPlanSessionOverdue(session)
                         ? " · Quá hạn"
                         : ""}
                   </small>
@@ -103,11 +105,6 @@ function StudyPlanSessionList({
       ))}
     </ul>
   );
-}
-
-function getTodayValue() {
-  const today = new Date();
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 }
 
 export default StudyPlanSessionList;

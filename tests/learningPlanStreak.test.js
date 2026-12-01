@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  getLearningPlanActivityCalendar,
   getLearningPlanAchievements,
   getLearningPlanStreakSummary,
 } from "../src/utils/learningPlanStreak.js";
@@ -102,6 +103,56 @@ test("returns zero streak and no completed study days for an empty plan", () => 
       nextMilestoneDays: 3,
       daysToNextMilestone: 3,
     },
+  );
+});
+
+test("builds a Monday-to-Sunday activity calendar with minute intensity levels", () => {
+  const plan = {
+    sessions: [
+      { scheduledFor: "2026-11-23", completed: true, durationMinutes: 20 },
+      { scheduledFor: "2026-11-23", completed: true, durationMinutes: 20 },
+      { scheduledFor: "2026-11-24", completed: true, durationMinutes: 75 },
+      { scheduledFor: "2026-11-25", completed: false, durationMinutes: 60 },
+      { scheduledFor: "2026-11-27", completed: true, durationMinutes: 10 },
+    ],
+  };
+  const activity = getLearningPlanActivityCalendar(
+    plan,
+    new Date(2026, 10, 26, 12),
+    2,
+  );
+  const monday = activity.days.find(({ date }) => date === "2026-11-23");
+  const tuesday = activity.days.find(({ date }) => date === "2026-11-24");
+  const wednesday = activity.days.find(({ date }) => date === "2026-11-25");
+  const friday = activity.days.find(({ date }) => date === "2026-11-27");
+  const sunday = activity.days.at(-1);
+
+  assert.equal(activity.startDate, "2026-11-16");
+  assert.equal(activity.endDate, "2026-11-29");
+  assert.equal(activity.days.length, 14);
+  assert.deepEqual(monday, {
+    date: "2026-11-23",
+    completedMinutes: 40,
+    level: 2,
+    isFuture: false,
+  });
+  assert.equal(tuesday.level, 3);
+  assert.equal(wednesday.level, 0);
+  assert.equal(friday.completedMinutes, 0);
+  assert.equal(friday.isFuture, true);
+  assert.equal(sunday.isFuture, true);
+  assert.equal(activity.completedDays, 2);
+  assert.equal(activity.totalCompletedMinutes, 115);
+});
+
+test("rejects invalid activity calendar ranges", () => {
+  assert.throws(
+    () => getLearningPlanActivityCalendar({ sessions: [] }, new Date(), 0),
+    /không hợp lệ/,
+  );
+  assert.throws(
+    () => getLearningPlanActivityCalendar({ sessions: [] }, new Date(), 53),
+    /không hợp lệ/,
   );
 });
 

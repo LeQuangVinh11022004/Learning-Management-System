@@ -41,7 +41,9 @@ The production application is hosted on Vercel:
   calendar, navigate past or future scheduled sessions, edit planned sessions,
   filter upcoming, overdue, or completed work, and export sessions to a
   calendar file, all from their dashboard. Completed sessions also build
-  learning streaks and unlock milestone badges.
+  learning streaks, unlock milestone badges, and appear in a 12-week activity
+  calendar. Optional browser reminders notify learners 15 minutes before
+  planned sessions while the dashboard is open.
 - Student profile viewing and editing.
 
 ## Technology

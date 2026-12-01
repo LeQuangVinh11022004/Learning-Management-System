@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   addLearningPlanSession,
+  DEFAULT_SESSION_START_TIME,
   DEFAULT_WEEKLY_GOAL_MINUTES,
   filterLearningPlanSessions,
   getLearningPlanDaySummaries,
@@ -39,6 +40,7 @@ test("creates separate default plans for each learner", () => {
 
   assert.deepEqual(loadLearningPlan(storage, "student-1"), {
     weeklyGoalMinutes: DEFAULT_WEEKLY_GOAL_MINUTES,
+    remindersEnabled: false,
     sessions: [],
   });
   assert.notEqual(
@@ -61,7 +63,7 @@ test("stores goals and sessions, and supports completion and removal", () => {
   assert.equal(loadLearningPlan(storage, "student-1").sessions[0].completed, true);
   assert.deepEqual(
     removeLearningPlanSession(storage, "student-1", "session-1"),
-    { weeklyGoalMinutes: 240, sessions: [] },
+    { weeklyGoalMinutes: 240, remindersEnabled: false, sessions: [] },
   );
 });
 
@@ -85,9 +87,51 @@ test("edits session details while keeping session identity and completion", () =
     courseId: "course-2",
     courseTitle: "Lập trình nâng cao",
     scheduledFor: "2026-11-24",
+    scheduledTime: DEFAULT_SESSION_START_TIME,
     durationMinutes: 60,
     completed: true,
   });
+});
+
+test("migrates existing sessions without start times to the default time", () => {
+  const storage = createStorage();
+  storage.setItem(
+    "lms:learning-plan:student-1",
+    JSON.stringify({
+      weeklyGoalMinutes: 300,
+      sessions: [createSession()],
+    }),
+  );
+
+  const plan = loadLearningPlan(storage, "student-1");
+
+  assert.equal(plan.remindersEnabled, false);
+  assert.equal(plan.sessions[0].scheduledTime, DEFAULT_SESSION_START_TIME);
+  assert.equal(
+    JSON.parse(storage.getItem("lms:learning-plan:student-1")).sessions[0]
+      .scheduledTime,
+    undefined,
+  );
+});
+
+test("validates and persists reminder settings and session start times", () => {
+  const storage = createStorage();
+  const plan = saveLearningPlan(storage, "student-1", {
+    weeklyGoalMinutes: 300,
+    remindersEnabled: true,
+    sessions: [createSession({ scheduledTime: "14:30" })],
+  });
+
+  assert.equal(plan.remindersEnabled, true);
+  assert.equal(plan.sessions[0].scheduledTime, "14:30");
+  assert.throws(
+    () =>
+      saveLearningPlan(storage, "student-1", {
+        ...plan,
+        sessions: [{ ...plan.sessions[0], scheduledTime: "24:00" }],
+      }),
+    /không hợp lệ/,
+  );
 });
 
 test("filters weekly sessions by status and Vietnamese course search", () => {

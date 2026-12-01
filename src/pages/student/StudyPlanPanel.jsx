@@ -11,6 +11,7 @@ import {
   updateLearningPlanSession,
 } from "../../utils/learningPlan.js";
 import {
+  getLearningPlanActivityCalendar,
   getLearningPlanAchievements,
   getLearningPlanStreakSummary,
 } from "../../utils/learningPlanStreak.js";
@@ -20,6 +21,8 @@ import StudyPlanSessionFilters from "./StudyPlanSessionFilters.jsx";
 import StudyPlanSessionList from "./StudyPlanSessionList.jsx";
 import StudyPlanCalendarExport from "./StudyPlanCalendarExport.jsx";
 import StudyPlanStreakCard from "./StudyPlanStreakCard.jsx";
+import StudyPlanActivityCalendar from "./StudyPlanActivityCalendar.jsx";
+import StudyPlanReminderSettings from "./StudyPlanReminderSettings.jsx";
 import StudyPlanWeekCalendar from "./StudyPlanWeekCalendar.jsx";
 import StudyPlanWeekNavigation from "./StudyPlanWeekNavigation.jsx";
 
@@ -80,6 +83,10 @@ function StudyPlanPanel({ userId, courses }) {
     () => (plan ? getLearningPlanAchievements(plan) : []),
     [plan],
   );
+  const activityCalendar = useMemo(
+    () => (plan ? getLearningPlanActivityCalendar(plan) : null),
+    [plan],
+  );
 
   function saveUpdatedPlan(update) {
     try {
@@ -129,6 +136,12 @@ function StudyPlanPanel({ userId, courses }) {
   function removeSession(sessionId) {
     saveUpdatedPlan((storage, id) =>
       removeLearningPlanSession(storage, id, sessionId),
+    );
+  }
+
+  function setRemindersEnabled(enabled) {
+    return saveUpdatedPlan((storage, id) =>
+      saveLearningPlan(storage, id, { ...plan, remindersEnabled: enabled }),
     );
   }
 
@@ -195,6 +208,12 @@ function StudyPlanPanel({ userId, courses }) {
           <StudyPlanStreakCard
             achievements={achievements}
             summary={streakSummary}
+          />
+          <StudyPlanActivityCalendar activity={activityCalendar} />
+          <StudyPlanReminderSettings
+            onEnabledChange={setRemindersEnabled}
+            plan={plan}
+            userId={userId}
           />
           <StudyPlanCalendarExport plan={plan} />
 

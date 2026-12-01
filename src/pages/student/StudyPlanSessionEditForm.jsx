@@ -3,6 +3,9 @@ import { useState } from "react";
 function StudyPlanSessionEditForm({ session, courses, onSave, onCancel }) {
   const [courseId, setCourseId] = useState(session.courseId);
   const [scheduledFor, setScheduledFor] = useState(session.scheduledFor);
+  const [scheduledTime, setScheduledTime] = useState(
+    session.scheduledTime ?? "09:00",
+  );
   const [durationMinutes, setDurationMinutes] = useState(
     String(session.durationMinutes),
   );
@@ -14,6 +17,7 @@ function StudyPlanSessionEditForm({ session, courses, onSave, onCancel }) {
       courseId,
       courseTitle: course?.course.title || "Tự học cá nhân",
       scheduledFor,
+      scheduledTime,
       durationMinutes: Number(durationMinutes),
     });
   }
@@ -41,6 +45,15 @@ function StudyPlanSessionEditForm({ session, courses, onSave, onCancel }) {
           required
           type="date"
           value={scheduledFor}
+        />
+      </label>
+      <label>
+        <span>Giờ bắt đầu</span>
+        <input
+          onChange={(event) => setScheduledTime(event.target.value)}
+          required
+          type="time"
+          value={scheduledTime}
         />
       </label>
       <label>

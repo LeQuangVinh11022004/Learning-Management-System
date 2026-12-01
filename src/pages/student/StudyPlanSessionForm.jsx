@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DEFAULT_SESSION_START_TIME } from "../../utils/learningPlan.js";
 
 function getTodayValue() {
   const today = new Date();
@@ -9,6 +10,9 @@ function StudyPlanSessionForm({ courses, defaultDate, onAdd }) {
   const [courseId, setCourseId] = useState("");
   const [scheduledFor, setScheduledFor] = useState(
     defaultDate ?? getTodayValue(),
+  );
+  const [scheduledTime, setScheduledTime] = useState(
+    DEFAULT_SESSION_START_TIME,
   );
   const [durationMinutes, setDurationMinutes] = useState("30");
 
@@ -21,12 +25,14 @@ function StudyPlanSessionForm({ courses, defaultDate, onAdd }) {
       courseId,
       courseTitle: course?.course.title || "Tự học cá nhân",
       scheduledFor,
+      scheduledTime,
       durationMinutes: Number(durationMinutes),
       completed: false,
     });
     if (!saved) return;
     setCourseId("");
     setScheduledFor(defaultDate ?? getTodayValue());
+    setScheduledTime(DEFAULT_SESSION_START_TIME);
     setDurationMinutes("30");
   }
 
@@ -53,6 +59,15 @@ function StudyPlanSessionForm({ courses, defaultDate, onAdd }) {
           required
           type="date"
           value={scheduledFor}
+        />
+      </label>
+      <label>
+        <span>Giờ bắt đầu</span>
+        <input
+          onChange={(event) => setScheduledTime(event.target.value)}
+          required
+          type="time"
+          value={scheduledTime}
         />
       </label>
       <label>

@@ -11,13 +11,14 @@ function createSession(overrides = {}) {
     courseId: "course-1",
     courseTitle: "Lập trình React",
     scheduledFor: "2026-12-31",
+    scheduledTime: "10:00",
     durationMinutes: 45,
     completed: false,
     ...overrides,
   };
 }
 
-test("exports planned and completed sessions as all-day calendar events", () => {
+test("exports planned and completed sessions as timed calendar events", () => {
   const calendar = createLearningPlanCalendar(
     {
       sessions: [
@@ -33,8 +34,8 @@ test("exports planned and completed sessions as all-day calendar events", () => 
   );
 
   assert.match(calendar, /BEGIN:VCALENDAR\r\nVERSION:2\.0/);
-  assert.match(calendar, /DTSTART;VALUE=DATE:20261231/);
-  assert.match(calendar, /DTEND;VALUE=DATE:20270101/);
+  assert.match(calendar, /DTSTART:20261231T100000/);
+  assert.match(calendar, /DTEND:20261231T104500/);
   assert.match(calendar, /SUMMARY:Lập trình React/);
   assert.match(calendar, /STATUS:TENTATIVE/);
   assert.match(calendar, /STATUS:CONFIRMED/);
@@ -83,6 +84,35 @@ test("rejects malformed plans and session dates", () => {
       }),
     /Ngày phiên học không hợp lệ/,
   );
+  assert.throws(
+    () =>
+      createLearningPlanCalendar({
+        sessions: [createSession({ scheduledTime: "25:00" })],
+      }),
+    /Giờ phiên học không hợp lệ/,
+  );
+});
+
+test("exports legacy default times and sessions crossing midnight", () => {
+  const calendar = createLearningPlanCalendar({
+    sessions: [
+      createSession({
+        scheduledFor: "2026-12-31",
+        scheduledTime: undefined,
+      }),
+      createSession({
+        id: "session-2",
+        scheduledFor: "2026-12-31",
+        scheduledTime: "23:00",
+        durationMinutes: 120,
+      }),
+    ],
+  });
+
+  assert.match(calendar, /DTSTART:20261231T090000/);
+  assert.match(calendar, /DTEND:20261231T094500/);
+  assert.match(calendar, /DTSTART:20261231T230000/);
+  assert.match(calendar, /DTEND:20270101T010000/);
 });
 
 test("creates a date-stamped calendar filename", () => {

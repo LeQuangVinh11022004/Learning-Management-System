@@ -360,6 +360,164 @@
   font-size: 0.62rem;
 }
 
+.study-plan__activity {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.study-plan__activity-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.study-plan__activity-heading h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 1rem;
+}
+
+.study-plan__activity-heading .library-eyebrow {
+  margin-bottom: 4px;
+}
+
+.study-plan__activity-heading > p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.study-plan__activity-scroll {
+  overflow-x: auto;
+  padding: 2px 0 6px;
+}
+
+.study-plan__activity-grid {
+  display: grid;
+  width: max-content;
+  grid-auto-columns: 13px;
+  grid-auto-flow: column;
+  gap: 5px;
+}
+
+.study-plan__activity-week {
+  display: grid;
+  grid-template-rows: 15px repeat(7, 13px);
+  gap: 4px;
+}
+
+.study-plan__activity-month {
+  overflow: visible;
+  color: #64748b;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.study-plan__activity-day {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: #f1f5f9;
+}
+
+.study-plan__activity-day[data-level="1"] {
+  background: #bbf7d0;
+}
+
+.study-plan__activity-day[data-level="2"] {
+  background: #4ade80;
+}
+
+.study-plan__activity-day[data-level="3"] {
+  background: #16a34a;
+}
+
+.study-plan__activity-day[data-level="4"] {
+  background: #166534;
+}
+
+.study-plan__activity-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: end;
+  color: #64748b;
+  font-size: 0.65rem;
+}
+
+.study-plan__activity-legend .study-plan__activity-day {
+  width: 11px;
+  height: 11px;
+}
+
+.study-plan__reminders {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.study-plan__reminders h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 0.96rem;
+}
+
+.study-plan__reminders .library-eyebrow {
+  margin-bottom: 4px;
+}
+
+.study-plan__reminders > div > p:last-child {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.study-plan__reminders > button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.study-plan__reminders > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.study-plan__reminders-error,
+.study-plan__reminders-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.study-plan__reminders-error {
+  color: #b91c1c;
+}
+
+.study-plan__reminders-status {
+  color: #047857;
+}
+
 .study-plan__week-nav {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -2520,6 +2678,14 @@
 
   .study-plan__streak {
     grid-template-columns: 1fr;
+  }
+
+  .study-plan__reminders {
+    grid-template-columns: 1fr;
+  }
+
+  .study-plan__reminders > button {
+    justify-self: start;
   }
 
   .study-plan__badges {

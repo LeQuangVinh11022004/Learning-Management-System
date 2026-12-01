@@ -1,7 +1,9 @@
 export const DEFAULT_WEEKLY_GOAL_MINUTES = 300;
+export const DEFAULT_SESSION_START_TIME = "09:00";
 
 const MAX_WEEKLY_GOAL_MINUTES = 10080;
 const MAX_SESSION_MINUTES = 1440;
+const SESSION_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 export const LEARNING_PLAN_SESSION_FILTERS = [
   "all",
   "upcoming",
@@ -40,6 +42,9 @@ function validateSession(session) {
     typeof session.courseTitle === "string" &&
     session.courseTitle.trim() &&
     isValidDate(session.scheduledFor) &&
+    (session.scheduledTime == null ||
+      (typeof session.scheduledTime === "string" &&
+        SESSION_TIME_PATTERN.test(session.scheduledTime))) &&
     Number.isInteger(session.durationMinutes) &&
     session.durationMinutes > 0 &&
     session.durationMinutes <= MAX_SESSION_MINUTES &&
@@ -57,8 +62,21 @@ function validatePlan(plan) {
     plan.weeklyGoalMinutes <= MAX_WEEKLY_GOAL_MINUTES &&
     Array.isArray(plan.sessions) &&
     plan.sessions.every(validateSession) &&
+    (plan.remindersEnabled === undefined ||
+      typeof plan.remindersEnabled === "boolean") &&
     new Set(plan.sessions.map(({ id }) => id)).size === plan.sessions.length
   );
+}
+
+function normalizePlan(plan) {
+  return {
+    ...plan,
+    remindersEnabled: plan.remindersEnabled ?? false,
+    sessions: plan.sessions.map((session) => ({
+      ...session,
+      scheduledTime: session.scheduledTime ?? DEFAULT_SESSION_START_TIME,
+    })),
+  };
 }
 
 export function loadLearningPlan(storage, userId) {
@@ -66,6 +84,7 @@ export function loadLearningPlan(storage, userId) {
   if (storedValue === null) {
     return {
       weeklyGoalMinutes: DEFAULT_WEEKLY_GOAL_MINUTES,
+      remindersEnabled: false,
       sessions: [],
     };
   }
@@ -81,7 +100,7 @@ export function loadLearningPlan(storage, userId) {
     throw new Error("Dữ liệu kế hoạch học tập không hợp lệ.");
   }
 
-  return plan;
+  return normalizePlan(plan);
 }
 
 export function saveLearningPlan(storage, userId, plan) {
@@ -89,8 +108,9 @@ export function saveLearningPlan(storage, userId, plan) {
     throw new Error("Thông tin kế hoạch học tập không hợp lệ.");
   }
 
-  storage.setItem(getStorageKey(userId), JSON.stringify(plan));
-  return plan;
+  const normalizedPlan = normalizePlan(plan);
+  storage.setItem(getStorageKey(userId), JSON.stringify(normalizedPlan));
+  return normalizedPlan;
 }
 
 export function addLearningPlanSession(storage, userId, session) {
@@ -119,6 +139,7 @@ export function updateLearningPlanSession(
     "courseId",
     "courseTitle",
     "scheduledFor",
+    "scheduledTime",
     "durationMinutes",
     "completed",
   ]);
@@ -185,6 +206,38 @@ function toDateValue(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+function getSessionStartDateTime(session) {
+  const scheduledTime = session.scheduledTime ?? DEFAULT_SESSION_START_TIME;
+  if (
+    !isValidDate(session.scheduledFor) ||
+    typeof scheduledTime !== "string" ||
+    !SESSION_TIME_PATTERN.test(scheduledTime)
+  ) {
+    return null;
+  }
+
+  const [year, month, day] = session.scheduledFor.split("-").map(Number);
+  const [hours, minutes] = scheduledTime.split(":").map(Number);
+  const date = new Date(year, month - 1, day, hours, minutes);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    date.getHours() !== hours ||
+    date.getMinutes() !== minutes
+  ) {
+    return null;
+  }
+
+  return date;
+}
+
+export function isLearningPlanSessionOverdue(session, now = new Date()) {
+  if (session.completed) return false;
+  const startsAt = getSessionStartDateTime(session);
+  return startsAt !== null && startsAt.getTime() < now.getTime();
+}
+
 export function getLearningPlanWeekSessions(
   plan,
   now = new Date(),
@@ -205,9 +258,6 @@ export function filterLearningPlanSessions(
     ? status
     : "all";
   const query = search.trim().toLocaleLowerCase("vi");
-  const today = toDateValue(
-    new Date(now.getFullYear(), now.getMonth(), now.getDate()),
-  );
 
   return sessions.filter((session) => {
     const matchesStatus =
@@ -215,10 +265,9 @@ export function filterLearningPlanSessions(
       (selectedStatus === "completed" && session.completed) ||
       (selectedStatus === "upcoming" &&
         !session.completed &&
-        session.scheduledFor >= today) ||
+        !isLearningPlanSessionOverdue(session, now)) ||
       (selectedStatus === "overdue" &&
-        !session.completed &&
-        session.scheduledFor < today);
+        isLearningPlanSessionOverdue(session, now));
     const matchesSearch = session.courseTitle
       .toLocaleLowerCase("vi")
       .includes(query);
