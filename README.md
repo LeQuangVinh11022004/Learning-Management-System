@@ -40,7 +40,8 @@ The production application is hosted on Vercel:
   Learners can also set weekly study-minute goals, review a day-by-day study
   calendar, navigate past or future scheduled sessions, edit planned sessions,
   filter upcoming, overdue, or completed work, and export sessions to a
-  calendar file, all from their dashboard.
+  calendar file, all from their dashboard. Completed sessions also build
+  learning streaks and unlock milestone badges.
 - Student profile viewing and editing.
 
 ## Technology

@@ -10,11 +10,16 @@ import {
   saveLearningPlan,
   updateLearningPlanSession,
 } from "../../utils/learningPlan.js";
+import {
+  getLearningPlanAchievements,
+  getLearningPlanStreakSummary,
+} from "../../utils/learningPlanStreak.js";
 import { getApiErrorMessage } from "../../utils/getApiErrorMessage.js";
 import StudyPlanSessionForm from "./StudyPlanSessionForm.jsx";
 import StudyPlanSessionFilters from "./StudyPlanSessionFilters.jsx";
 import StudyPlanSessionList from "./StudyPlanSessionList.jsx";
 import StudyPlanCalendarExport from "./StudyPlanCalendarExport.jsx";
+import StudyPlanStreakCard from "./StudyPlanStreakCard.jsx";
 import StudyPlanWeekCalendar from "./StudyPlanWeekCalendar.jsx";
 import StudyPlanWeekNavigation from "./StudyPlanWeekNavigation.jsx";
 
@@ -66,6 +71,14 @@ function StudyPlanPanel({ userId, courses }) {
   const daySummaries = useMemo(
     () => (plan ? getLearningPlanDaySummaries(plan, new Date(), weekOffset) : []),
     [plan, weekOffset],
+  );
+  const streakSummary = useMemo(
+    () => (plan ? getLearningPlanStreakSummary(plan) : null),
+    [plan],
+  );
+  const achievements = useMemo(
+    () => (plan ? getLearningPlanAchievements(plan) : []),
+    [plan],
   );
 
   function saveUpdatedPlan(update) {
@@ -178,6 +191,10 @@ function StudyPlanPanel({ userId, courses }) {
           <StudyPlanWeekCalendar
             days={daySummaries}
             weeklyGoalMinutes={summary.weeklyGoalMinutes}
+          />
+          <StudyPlanStreakCard
+            achievements={achievements}
+            summary={streakSummary}
           />
           <StudyPlanCalendarExport plan={plan} />
 
