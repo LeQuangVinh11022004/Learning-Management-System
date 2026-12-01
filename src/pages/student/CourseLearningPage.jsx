@@ -476,6 +476,17 @@ function CourseLearningPage() {
                   </div>
                 </div>
               )}
+              {isAuthenticated &&
+                userId &&
+                !progressError &&
+                learningProgress?.percentage === 100 && (
+                  <Link
+                    className="learning-progress__certificate"
+                    to={`/course-certificate/${encodeURIComponent(id)}`}
+                  >
+                    Xem chứng nhận hoàn thành →
+                  </Link>
+                )}
             </div>
 
             {lessons.length === 0 ? (

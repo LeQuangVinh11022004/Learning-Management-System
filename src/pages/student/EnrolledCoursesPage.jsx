@@ -10,6 +10,7 @@ import {
   filterEnrollmentsByStatus,
   getEnrollmentProgress,
 } from "../../utils/enrollmentProgress.js";
+import { isEnrollmentComplete } from "../../utils/courseCertificate.js";
 import "./StudentLibraryPages.css";
 
 const PAGE_SIZE = 6;
@@ -335,6 +336,14 @@ function EnrolledCoursesPage() {
                             : "Vào học →"}
                         </Link>
                       </div>
+                      {isEnrollmentComplete(enrollment) && (
+                        <Link
+                          className="enrolled-course-card__certificate"
+                          to={`/course-certificate/${encodeURIComponent(courseId)}`}
+                        >
+                          Xem chứng nhận hoàn thành →
+                        </Link>
+                      )}
                     </div>
                   </article>
                 );

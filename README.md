@@ -43,7 +43,8 @@ The production application is hosted on Vercel:
   calendar file, all from their dashboard. Completed sessions also build
   learning streaks, unlock milestone badges, and appear in a 12-week activity
   calendar. Optional browser reminders notify learners 15 minutes before
-  planned sessions while the dashboard is open.
+  planned sessions while the dashboard is open. Learners who complete a course
+  can view a completion certificate and print it or save it as a PDF.
 - Student profile viewing and editing.
 
 ## Technology

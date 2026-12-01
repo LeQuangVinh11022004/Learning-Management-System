@@ -254,7 +254,7 @@ function LearningDashboardPage() {
               </div>
             ) : (
               <div className="learning-dashboard__courses">
-                {visibleCourses.map(({ course, courseId, progress }) => {
+                {visibleCourses.map(({ course, courseId, progress, isCompleted }) => {
                   const lastViewed = resumeLessons[courseId];
                   const courseParams = new URLSearchParams();
                   if (lastViewed?.navigationKey) {
@@ -301,6 +301,14 @@ function LearningDashboardPage() {
                           ? "Ôn lại khóa học →"
                           : "Tiếp tục học →"}
                     </Link>
+                    {isCompleted && (
+                      <Link
+                        className="learning-progress__certificate"
+                        to={`/course-certificate/${encodeURIComponent(courseId)}`}
+                      >
+                        Xem chứng nhận →
+                      </Link>
+                    )}
                   </article>
                   );
                 })}

@@ -1798,6 +1798,21 @@
   text-decoration: underline;
 }
 
+.enrolled-course-card__certificate,
+.learning-progress__certificate {
+  display: inline-block;
+  margin-top: 12px;
+  color: #1d4ed8;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enrolled-course-card__certificate:hover,
+.learning-progress__certificate:hover {
+  text-decoration: underline;
+}
+
 .learning-content {
   width: min(100% - 40px, 1440px);
   margin: 0 auto;

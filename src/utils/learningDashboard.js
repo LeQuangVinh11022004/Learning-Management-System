@@ -1,4 +1,5 @@
 import { getEnrollmentProgress } from "./enrollmentProgress.js";
+import { isEnrollmentComplete } from "./courseCertificate.js";
 
 function getCourse(enrollment) {
   return enrollment?.course ?? enrollment;
@@ -28,6 +29,7 @@ export function getLearningDashboard(enrollments, studyRecords = []) {
       course,
       courseId,
       progress: getEnrollmentProgress(enrollment),
+      isCompleted: isEnrollmentComplete(enrollment),
       saved: savedCounts.get(courseId) ?? {
         savedLessons: 0,
         notes: 0,
