@@ -4,6 +4,7 @@ import {
   createInstructorCourse,
   fetchInstructorCourseCategories,
   fetchInstructorCourses,
+  fetchInstructorCourseRequests,
   updateInstructorCourse,
 } from "../../api/instructorCourseApi.js";
 import { fetchCurrentUser } from "../../api/studentLibraryApi.js";
@@ -14,6 +15,13 @@ import {
   getInstructorCourseFormValues,
   validateInstructorCourse,
 } from "../../utils/instructorCourses.js";
+import {
+  filterInstructorCourseRequests,
+  getInstructorRequestCounts,
+  getInstructorRequestId,
+  getInstructorRequestStatus,
+  getSafeInstructorCourseImageUrl,
+} from "../../utils/instructorCourseRequests.js";
 import "../student/StudentLibraryPages.css";
 import "./InstructorCoursesPage.css";
 
@@ -39,6 +47,12 @@ const STATUS_FILTERS = [
   ["pending", "Chờ duyệt"],
 ];
 
+const REQUEST_FILTERS = [
+  ["all", "Tất cả yêu cầu"],
+  ["pending", "Đang chờ duyệt"],
+  ["rejected", "Cần chỉnh sửa"],
+];
+
 function getCourseId(course) {
   const id = course?.id ?? course?._id;
   return id == null ? "" : String(id);
@@ -48,17 +62,20 @@ function InstructorCoursesPage() {
   const navigate = useNavigate();
   const [userId, setUserId] = useState("");
   const [courses, setCourses] = useState([]);
+  const [courseRequests, setCourseRequests] = useState([]);
   const [categories, setCategories] = useState([]);
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE);
   const [errors, setErrors] = useState({});
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [requestFilter, setRequestFilter] = useState("all");
   const [editingCourseId, setEditingCourseId] = useState("");
   const [pendingCourseId, setPendingCourseId] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [requestError, setRequestError] = useState("");
   const [isInstructor, setIsInstructor] = useState(false);
 
   const loadCourses = useCallback(async (id) => {
@@ -93,16 +110,36 @@ function InstructorCoursesPage() {
 
         setUserId(String(id));
         setIsInstructor(true);
-        const [instructorCourses, courseCategories] = await Promise.all([
-          fetchInstructorCourses(id),
-          fetchInstructorCourseCategories(),
-        ]);
+        const [coursesResult, categoriesResult, requestsResult] =
+          await Promise.allSettled([
+            fetchInstructorCourses(id),
+            fetchInstructorCourseCategories(),
+            fetchInstructorCourseRequests(),
+          ]);
+        if (coursesResult.status === "rejected") throw coursesResult.reason;
+        if (categoriesResult.status === "rejected") {
+          throw categoriesResult.reason;
+        }
         if (!isCurrent) return;
 
-        setCourses(instructorCourses);
+        setCourses(coursesResult.value);
         setCategories(
-          courseCategories.filter((category) => category.isDeleted !== true),
+          categoriesResult.value.filter(
+            (category) => category.isDeleted !== true,
+          ),
         );
+        if (requestsResult.status === "fulfilled") {
+          setCourseRequests(requestsResult.value);
+          setRequestError("");
+        } else {
+          setCourseRequests([]);
+          setRequestError(
+            getApiErrorMessage(
+              requestsResult.reason,
+              "Không thể tải trạng thái xét duyệt.",
+            ),
+          );
+        }
       } catch (error) {
         if (isCurrent) {
           setErrorMessage(
@@ -123,6 +160,18 @@ function InstructorCoursesPage() {
   const visibleCourses = useMemo(
     () => filterInstructorCourses(courses, { search, status: statusFilter }),
     [courses, search, statusFilter],
+  );
+  const visibleRequests = useMemo(
+    () =>
+      filterInstructorCourseRequests(courseRequests, {
+        search,
+        status: requestFilter,
+      }),
+    [courseRequests, requestFilter, search],
+  );
+  const requestCounts = useMemo(
+    () => getInstructorRequestCounts(courseRequests),
+    [courseRequests],
   );
 
   function updateField(event) {
@@ -191,7 +240,19 @@ function InstructorCoursesPage() {
       setErrorMessage(
         getApiErrorMessage(
           error,
-          "Đã cập nhật trạng thái nhưng không thể tải lại danh sách.",
+          "Đã cập nhật trạng thái nhưng không thể tải lại khóa học.",
+        ),
+      );
+    }
+    try {
+      const updatedRequests = await fetchInstructorCourseRequests();
+      setCourseRequests(updatedRequests);
+      setRequestError("");
+    } catch (error) {
+      setRequestError(
+        getApiErrorMessage(
+          error,
+          "Không thể tải lại trạng thái xét duyệt.",
         ),
       );
     }
@@ -238,7 +299,19 @@ function InstructorCoursesPage() {
         setErrorMessage(
           getApiErrorMessage(
             error,
-            "Đã gửi khóa học nhưng không thể tải lại danh sách.",
+            "Đã lưu khóa học nhưng không thể tải lại danh sách.",
+          ),
+        );
+      }
+      try {
+        const updatedRequests = await fetchInstructorCourseRequests();
+        setCourseRequests(updatedRequests);
+        setRequestError("");
+      } catch (error) {
+        setRequestError(
+          getApiErrorMessage(
+            error,
+            "Không thể tải lại trạng thái xét duyệt.",
           ),
         );
       }
@@ -420,6 +493,139 @@ function InstructorCoursesPage() {
               aria-labelledby="instructor-course-list-title"
               className="instructor-course-list"
             >
+              <section
+                aria-labelledby="instructor-request-list-title"
+                className="instructor-course-requests"
+              >
+                <div className="instructor-course-requests__heading">
+                  <div>
+                    <p className="library-eyebrow">Trạng thái xét duyệt</p>
+                    <h2 id="instructor-request-list-title">
+                      Yêu cầu khóa học
+                    </h2>
+                  </div>
+                  <span className="library-count">
+                    {requestCounts.pending} đang chờ · {requestCounts.rejected}{" "}
+                    cần chỉnh sửa
+                  </span>
+                </div>
+                {requestError && (
+                  <div className="library-error" role="alert">
+                    <p>{requestError}</p>
+                    <button
+                      disabled={pendingCourseId !== ""}
+                      onClick={async () => {
+                        setRequestError("");
+                        try {
+                          const requests =
+                            await fetchInstructorCourseRequests();
+                          setCourseRequests(requests);
+                        } catch (error) {
+                          setRequestError(
+                            getApiErrorMessage(
+                              error,
+                              "Không thể tải lại trạng thái xét duyệt.",
+                            ),
+                          );
+                        }
+                      }}
+                      type="button"
+                    >
+                      Thử tải lại
+                    </button>
+                  </div>
+                )}
+                <div
+                  aria-label="Lọc yêu cầu theo trạng thái"
+                  className="instructor-course-filters"
+                  role="group"
+                >
+                  {REQUEST_FILTERS.map(([value, label]) => (
+                    <button
+                      aria-pressed={requestFilter === value}
+                      className={requestFilter === value ? "is-active" : ""}
+                      key={value}
+                      onClick={() => setRequestFilter(value)}
+                      type="button"
+                    >
+                      {label}
+                      {value !== "all" && (
+                        <span className="instructor-course-filters__count">
+                          {requestCounts[value]}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                {visibleRequests.length === 0 ? (
+                  <div className="instructor-course-requests__empty">
+                    <h3>
+                      {courseRequests.length === 0
+                        ? "Chưa có yêu cầu xét duyệt"
+                        : "Không có yêu cầu phù hợp"}
+                    </h3>
+                    <p>
+                      {courseRequests.length === 0
+                        ? "Yêu cầu gửi đi sẽ xuất hiện tại đây."
+                        : "Thử đổi trạng thái hoặc từ khóa tìm kiếm."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="instructor-course-requests__list">
+                    {visibleRequests.map((request) => {
+                      const requestId = getInstructorRequestId(request);
+                      const course = request.course ?? {};
+                      const requestStatus =
+                        getInstructorRequestStatus(request);
+                      const imageUrl = getSafeInstructorCourseImageUrl(
+                        course.imageUrl,
+                      );
+
+                      return (
+                        <article
+                          className={`instructor-request-card instructor-request-card--${requestStatus}`}
+                          key={requestId || course.title}
+                        >
+                          <div className="instructor-request-card__content">
+                            <span
+                              className={`instructor-course-status instructor-course-status--${requestStatus}`}
+                            >
+                              {requestStatus === "rejected"
+                                ? "Cần chỉnh sửa"
+                                : "Đang chờ duyệt"}
+                            </span>
+                            <h3>{course.title || "Khóa học"}</h3>
+                            <p>
+                              {course.category?.name || "Chưa phân loại"}
+                            </p>
+                            {requestStatus === "rejected" && (
+                              <div className="instructor-request-card__feedback">
+                                <p>
+                                  <strong>Lý do:</strong>{" "}
+                                  {request.reason || "Chưa có lý do cụ thể"}
+                                </p>
+                                <p>
+                                  <strong>Ghi chú:</strong>{" "}
+                                  {request.note || "Chưa có ghi chú"}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                          {imageUrl && (
+                            <img
+                              alt=""
+                              className="instructor-request-card__image"
+                              loading="lazy"
+                              src={imageUrl}
+                            />
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
               <div className="instructor-course-list__heading">
                 <h2 id="instructor-course-list-title">Khóa học của tôi</h2>
                 <label>
@@ -476,8 +682,12 @@ function InstructorCoursesPage() {
                         key={courseId || course.title}
                       >
                         <div className="instructor-course-card__image">
-                          {course.imageUrl ? (
-                            <img alt="" loading="lazy" src={course.imageUrl} />
+                          {getSafeInstructorCourseImageUrl(course.imageUrl) ? (
+                            <img
+                              alt=""
+                              loading="lazy"
+                              src={getSafeInstructorCourseImageUrl(course.imageUrl)}
+                            />
                           ) : (
                             <span aria-hidden="true">LMS</span>
                           )}

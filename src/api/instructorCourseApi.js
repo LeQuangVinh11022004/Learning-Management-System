@@ -99,3 +99,15 @@ export async function deleteCourseLesson(lessonId) {
 
   await api.put(`/lessons/delete/${encodeURIComponent(lessonId)}`);
 }
+
+export async function fetchInstructorCourseRequests() {
+  const response = await api.get("/requesteds/my-requesteds");
+  const payload = response.data?.data ?? response.data;
+  const requests = Array.isArray(payload) ? payload : payload?.results;
+
+  if (!Array.isArray(requests)) {
+    throw new Error("Dữ liệu yêu cầu khóa học từ máy chủ không hợp lệ.");
+  }
+
+  return requests;
+}

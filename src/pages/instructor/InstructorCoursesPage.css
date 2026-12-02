@@ -116,6 +116,119 @@
   margin-top: 20px;
 }
 
+.instructor-course-requests {
+  margin-bottom: 30px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.instructor-course-requests__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.instructor-course-requests__heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.instructor-course-requests__heading .library-eyebrow {
+  margin-bottom: 7px;
+}
+
+.instructor-course-filters__count {
+  margin-left: 6px;
+  opacity: 0.75;
+}
+
+.instructor-course-requests__list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.instructor-request-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.instructor-request-card__content {
+  min-width: 0;
+}
+
+.instructor-request-card__content h3 {
+  margin: 10px 0 4px;
+  color: #172033;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.instructor-request-card__content > p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.instructor-course-status--rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.instructor-request-card__feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid #ef4444;
+  border-radius: 0 8px 8px 0;
+  background: #fff7f7;
+}
+
+.instructor-request-card__feedback p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.instructor-request-card__feedback p + p {
+  margin-top: 6px;
+}
+
+.instructor-request-card__image {
+  width: 120px;
+  height: 80px;
+  flex: 0 0 120px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.instructor-course-requests__empty {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  color: #64748b;
+}
+
+.instructor-course-requests__empty h3 {
+  margin: 0 0 6px;
+  color: #334155;
+  font-size: 1rem;
+}
+
+.instructor-course-requests__empty p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
 .instructor-course-card__image {
   display: grid;
   height: 160px;
@@ -216,5 +329,16 @@
 
   .instructor-course-list__heading label {
     width: 100%;
+  }
+
+  .instructor-course-requests__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .instructor-request-card__image {
+    width: 80px;
+    height: 60px;
+    flex-basis: 80px;
   }
 }

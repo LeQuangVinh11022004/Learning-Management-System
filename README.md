@@ -47,7 +47,8 @@ The production application is hosted on Vercel:
   can view a completion certificate and print it or save it as a PDF.
 - Student profile viewing and editing.
 - Instructor course creation, editing, activation controls, status filtering,
-  and curriculum management for course sections and lessons.
+  curriculum management for course sections and lessons, and review of pending
+  or rejected course requests with admin feedback.
 - Admin review of pending instructor courses, with approval and reasoned
   rejection feedback, plus category creation, editing, activation, and
   soft deletion.
