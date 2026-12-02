@@ -36,6 +36,7 @@ clear suggestions are welcome.
 - Run the checks before submitting:
 
   ```sh
+  npm test
   npm run lint
   npm run build
   ```
@@ -45,5 +46,5 @@ clear suggestions are welcome.
 - Use a clear title and explain the problem and solution.
 - Include steps to verify the change; add screenshots for meaningful UI changes.
 - Mention any known limitations or backend requirements.
-- Confirm that lint and build checks pass.
+- Confirm that tests, lint, and build checks pass.
 

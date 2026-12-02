@@ -8,6 +8,7 @@
 
 ## Verification
 
+- [ ] `npm test`
 - [ ] `npm run lint`
 - [ ] `npm run build`
 - [ ] Manually tested relevant behavior

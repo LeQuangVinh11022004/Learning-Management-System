@@ -132,4 +132,5 @@ continues to load the React application.
 - [Contributing guide](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security policy](SECURITY.md)
+- [Support](SUPPORT.md)
 - [MIT License](LICENSE)
