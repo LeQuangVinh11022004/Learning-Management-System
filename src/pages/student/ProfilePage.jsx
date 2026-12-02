@@ -239,6 +239,23 @@ function ProfilePage() {
                     Quản lý khóa học
                   </Link>
                 )}
+                {String(user.role ?? user.userRole ?? "").toLowerCase() ===
+                  "admin" && (
+                  <div className="profile-admin-links">
+                    <Link
+                      className="library-primary-link instructor-profile-link"
+                      to="/admin/course-review"
+                    >
+                      Duyệt khóa học
+                    </Link>
+                    <Link
+                      className="library-primary-link instructor-profile-link"
+                      to="/admin/categories"
+                    >
+                      Quản lý danh mục
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
 

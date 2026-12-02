@@ -48,6 +48,9 @@ The production application is hosted on Vercel:
 - Student profile viewing and editing.
 - Instructor course creation, editing, activation controls, status filtering,
   and curriculum management for course sections and lessons.
+- Admin review of pending instructor courses, with approval and reasoned
+  rejection feedback, plus category creation, editing, activation, and
+  soft deletion.
 
 ## Technology
 

@@ -2307,6 +2307,12 @@
   color: #fff;
 }
 
+.profile-admin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .library-error {
   display: flex;
   align-items: center;
