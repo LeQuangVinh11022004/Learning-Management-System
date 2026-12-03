@@ -240,6 +240,15 @@ function ProfilePage() {
                   </Link>
                 )}
                 {String(user.role ?? user.userRole ?? "").toLowerCase() ===
+                  "student" && (
+                  <Link
+                    className="library-primary-link instructor-profile-link"
+                    to="/wallet"
+                  >
+                    Ví và giao dịch
+                  </Link>
+                )}
+                {String(user.role ?? user.userRole ?? "").toLowerCase() ===
                   "admin" && (
                   <div className="profile-admin-links">
                     <Link

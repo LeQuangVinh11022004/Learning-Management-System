@@ -245,9 +245,12 @@ function CheckoutPage() {
                       lại sau.
                     </p>
                   ) : !hasEnoughBalance ? (
-                    <p className="checkout-summary__warning" role="alert">
-                      Số dư ví không đủ. Hãy nạp tiền rồi quay lại thanh toán.
-                    </p>
+                    <div className="checkout-summary__warning" role="alert">
+                      <p>
+                        Số dư ví không đủ. Hãy nạp tiền rồi quay lại thanh toán.
+                      </p>
+                      <Link to="/wallet">Nạp tiền vào ví →</Link>
+                    </div>
                   ) : null}
                   <button
                     className="library-primary-link checkout-summary__submit"

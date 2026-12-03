@@ -31,7 +31,8 @@ The production application is hosted on Vercel:
 - Course catalog with search, filters, price sorting, curriculum, and reviews;
   learners can search, filter, and sort course reviews, then submit and manage
   their own reviews.
-- Wishlist, shopping cart, and wallet checkout.
+- Wishlist, shopping cart, wallet checkout, secure wallet top-ups, and a
+  searchable, filterable transaction history.
 - Enrolled course library, lesson video viewing, and navigation between
   available lessons, automatic lesson resumption, and device-local lesson
   notes and review bookmarks collected in a searchable study page, with a

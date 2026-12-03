@@ -15,6 +15,7 @@ import InstructorCoursesPage from "./pages/instructor/InstructorCoursesPage.jsx"
 import InstructorCourseCurriculumPage from "./pages/instructor/InstructorCourseCurriculumPage.jsx";
 import AdminCourseReviewPage from "./pages/admin/AdminCourseReviewPage.jsx";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage.jsx";
+import WalletPage from "./pages/student/WalletPage.jsx";
 import StudyNotesPage from "./pages/student/StudyNotesPage.jsx";
 import ProfilePage from "./pages/student/ProfilePage.jsx";
 import MyReviewsPage from "./pages/student/MyReviewsPage.jsx";
@@ -66,6 +67,8 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/wallet" element={<WalletPage />} />
+        <Route path="/my-transactions" element={<WalletPage />} />
         <Route path="/my-courses" element={<EnrolledCoursesPage />} />
         <Route path="/learning-dashboard" element={<LearningDashboardPage />} />
         <Route path="/course-lesson/:id" element={<CourseLearningPage />} />

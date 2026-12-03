@@ -2563,6 +2563,20 @@
   text-align: left !important;
 }
 
+.checkout-summary__warning p {
+  margin: 0 0 6px;
+}
+
+.checkout-summary__warning a {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.checkout-summary__warning a:hover {
+  text-decoration: underline;
+}
+
 .checkout-summary__submit {
   width: 100%;
 }
