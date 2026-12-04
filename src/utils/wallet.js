@@ -13,6 +13,22 @@ export function validateWalletDepositAmount(value) {
   return "";
 }
 
+export function validateWalletWithdrawalAmount(value, balance) {
+  const amount = Number(value);
+  const availableBalance = Number(balance);
+
+  if (!Number.isInteger(amount) || amount <= 0) {
+    return "Số tiền rút phải là số nguyên dương.";
+  }
+  if (!Number.isFinite(availableBalance) || availableBalance < 0) {
+    return "Không thể xác định số dư hiện tại.";
+  }
+  if (amount > availableBalance) {
+    return "Số dư không đủ để thực hiện giao dịch này.";
+  }
+  return "";
+}
+
 export function getSafePaymentUrl(value) {
   if (typeof value !== "string" || !value.trim()) return "";
 

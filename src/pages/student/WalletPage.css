@@ -96,6 +96,54 @@
   font-size: 0.84rem;
 }
 
+.wallet-deposit__success {
+  margin: 0;
+  color: #166534;
+  font-size: 0.84rem;
+}
+
+.wallet-withdraw-confirm {
+  grid-column: 1 / -1;
+  padding: 18px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+.wallet-withdraw-confirm h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 1rem;
+}
+
+.wallet-withdraw-confirm p {
+  color: #334155 !important;
+}
+
+.wallet-withdraw-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.wallet-withdraw-confirm__actions button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.wallet-withdraw-confirm__actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .wallet-transactions__heading {
   display: flex;
   align-items: center;

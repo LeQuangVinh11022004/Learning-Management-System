@@ -232,12 +232,20 @@ function ProfilePage() {
                 <span>{user.role ?? user.userRole ?? "Học viên"}</span>
                 {String(user.role ?? user.userRole ?? "").toLowerCase() ===
                   "instructor" && (
-                  <Link
-                    className="library-primary-link instructor-profile-link"
-                    to="/instructor/courses"
-                  >
-                    Quản lý khóa học
-                  </Link>
+                  <div className="profile-admin-links">
+                    <Link
+                      className="library-primary-link instructor-profile-link"
+                      to="/instructor/courses"
+                    >
+                      Quản lý khóa học
+                    </Link>
+                    <Link
+                      className="library-primary-link instructor-profile-link"
+                      to="/instructor/wallet"
+                    >
+                      Doanh thu và giao dịch
+                    </Link>
+                  </div>
                 )}
                 {String(user.role ?? user.userRole ?? "").toLowerCase() ===
                   "student" && (

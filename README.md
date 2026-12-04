@@ -49,7 +49,9 @@ The production application is hosted on Vercel:
 - Student profile viewing and editing.
 - Instructor course creation, editing, activation controls, status filtering,
   curriculum management for course sections and lessons, and review of pending
-  or rejected course requests with admin feedback.
+  or rejected course requests with admin feedback. Instructors can also review
+  their transactions and submit confirmed withdrawal requests against their
+  available wallet balance.
 - Admin review of pending instructor courses, with approval and reasoned
   rejection feedback, plus category creation, editing, activation, and
   soft deletion.

@@ -69,6 +69,10 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/wallet" element={<WalletPage />} />
         <Route path="/my-transactions" element={<WalletPage />} />
+        <Route
+          path="/instructor/wallet"
+          element={<WalletPage audience="instructor" />}
+        />
         <Route path="/my-courses" element={<EnrolledCoursesPage />} />
         <Route path="/learning-dashboard" element={<LearningDashboardPage />} />
         <Route path="/course-lesson/:id" element={<CourseLearningPage />} />

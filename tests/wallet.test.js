@@ -8,6 +8,7 @@ import {
   getSafePaymentUrl,
   getTransactionStatusLabel,
   validateWalletDepositAmount,
+  validateWalletWithdrawalAmount,
   WALLET_DEPOSIT_MAX,
   WALLET_DEPOSIT_MIN,
 } from "../src/utils/wallet.js";
@@ -19,6 +20,15 @@ test("validates wallet deposit amount limits and integer input", () => {
   assert.match(validateWalletDepositAmount(10000001), /10.000/);
   assert.match(validateWalletDepositAmount(10000.5), /số nguyên/);
   assert.match(validateWalletDepositAmount(""), /số nguyên/);
+});
+
+test("validates instructor withdrawals against the available balance", () => {
+  assert.equal(validateWalletWithdrawalAmount(1, 100000), "");
+  assert.equal(validateWalletWithdrawalAmount(100000, 100000), "");
+  assert.match(validateWalletWithdrawalAmount(100001, 100000), /không đủ/i);
+  assert.match(validateWalletWithdrawalAmount(0, 100000), /số nguyên dương/i);
+  assert.match(validateWalletWithdrawalAmount(1000.5, 100000), /số nguyên dương/i);
+  assert.match(validateWalletWithdrawalAmount(1000, "invalid"), /xác định số dư/i);
 });
 
 test("only accepts HTTPS payment gateway redirects", () => {

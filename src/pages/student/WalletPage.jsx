@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { fetchCurrentUser } from "../../api/studentLibraryApi.js";
-import { createWalletDeposit, fetchMyTransactions } from "../../api/walletApi.js";
+import {
+  createWalletDeposit,
+  fetchMyTransactions,
+  withdrawWallet,
+} from "../../api/walletApi.js";
 import { getApiErrorMessage } from "../../utils/getApiErrorMessage.js";
 import {
   filterTransactions,
@@ -11,6 +15,7 @@ import {
   getSafePaymentUrl,
   getTransactionStatusLabel,
   validateWalletDepositAmount,
+  validateWalletWithdrawalAmount,
   WALLET_DEPOSIT_MAX,
   WALLET_DEPOSIT_MIN,
 } from "../../utils/wallet.js";
@@ -30,12 +35,14 @@ function getTransactionId(transaction, index) {
   return id == null ? `transaction-${index}` : String(id);
 }
 
-function WalletPage() {
+function WalletPage({ audience = "student" }) {
+  const isInstructor = audience === "instructor";
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [user, setUser] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [amount, setAmount] = useState("");
+  const [pendingWithdrawal, setPendingWithdrawal] = useState(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [sortOrder, setSortOrder] = useState("newest");
@@ -45,6 +52,7 @@ function WalletPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [transactionError, setTransactionError] = useState("");
   const [depositError, setDepositError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const loadWallet = useCallback(async () => {
     setIsLoading(true);
@@ -56,10 +64,14 @@ function WalletPage() {
       const role = String(
         currentUser.role ?? currentUser.userRole ?? "",
       ).toLowerCase();
-      if (role !== "student") {
+      if (role !== audience) {
         setUser(currentUser);
         setTransactions([]);
-        setErrorMessage("Ví và giao dịch chỉ dành cho tài khoản học viên.");
+        setErrorMessage(
+          isInstructor
+            ? "Trang này chỉ dành cho tài khoản giảng viên."
+            : "Ví và giao dịch chỉ dành cho tài khoản học viên.",
+        );
         return;
       }
 
@@ -79,7 +91,7 @@ function WalletPage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [audience, isInstructor]);
 
   useEffect(() => {
     if (!window.localStorage.getItem("accessToken")) {
@@ -140,7 +152,45 @@ function WalletPage() {
     }
   }
 
-  const isPaymentReturn = searchParams.get("payment") === "return";
+  function handleWithdrawalRequest(event) {
+    event.preventDefault();
+    setDepositError("");
+    setSuccessMessage("");
+    const validationError = validateWalletWithdrawalAmount(
+      amount,
+      user?.balance,
+    );
+    if (validationError) {
+      setDepositError(validationError);
+      return;
+    }
+
+    setPendingWithdrawal(Number(amount));
+  }
+
+  async function handleWithdrawalConfirm() {
+    setIsSubmitting(true);
+    setDepositError("");
+    setSuccessMessage("");
+    try {
+      await withdrawWallet(pendingWithdrawal);
+      setSuccessMessage(
+        `Yêu cầu rút ${formatWalletCurrency(pendingWithdrawal)} đã được gửi.`,
+      );
+      setAmount("");
+      setPendingWithdrawal(null);
+      await loadWallet();
+    } catch (error) {
+      setDepositError(
+        getApiErrorMessage(error, "Không thể gửi yêu cầu rút tiền."),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const isPaymentReturn =
+    !isInstructor && searchParams.get("payment") === "return";
 
   return (
     <main className="library-page wallet-page">
@@ -149,17 +199,33 @@ function WalletPage() {
           LMS
         </Link>
         <nav aria-label="Điều hướng chính" className="library-header__nav">
-          <Link to="/courses">Khóa học</Link>
-          <Link to="/learning-dashboard">Tổng quan học tập</Link>
-          <Link to="/my-courses">Khóa học của tôi</Link>
-          <Link to="/my-transactions">Giao dịch</Link>
+          {isInstructor ? (
+            <>
+              <Link to="/instructor/courses">Khóa học của tôi</Link>
+              <Link aria-current="page" to="/instructor/wallet">
+                Doanh thu
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/courses">Khóa học</Link>
+              <Link to="/learning-dashboard">Tổng quan học tập</Link>
+              <Link to="/my-courses">Khóa học của tôi</Link>
+              <Link aria-current="page" to="/my-transactions">
+                Giao dịch
+              </Link>
+            </>
+          )}
           <Link to="/profile">Tài khoản</Link>
         </nav>
       </header>
 
       <section className="library-content">
-        <Link className="library-back" to="/profile">
-          ← Hồ sơ
+        <Link
+          className="library-back"
+          to={isInstructor ? "/instructor/courses" : "/profile"}
+        >
+          ← {isInstructor ? "Quản lý khóa học" : "Hồ sơ"}
         </Link>
 
         {isPaymentReturn && (
@@ -184,10 +250,14 @@ function WalletPage() {
           <>
             <div className="library-title-row">
               <div>
-                <p className="library-eyebrow">Tài khoản học viên</p>
-                <h1>Ví và giao dịch</h1>
+                <p className="library-eyebrow">
+                  {isInstructor ? "Tài khoản giảng viên" : "Tài khoản học viên"}
+                </p>
+                <h1>{isInstructor ? "Doanh thu và giao dịch" : "Ví và giao dịch"}</h1>
                 <p className="library-description">
-                  Kiểm tra số dư, nạp tiền và tra cứu các giao dịch gần đây.
+                  {isInstructor
+                    ? "Theo dõi số dư, gửi yêu cầu rút tiền và xem lịch sử giao dịch."
+                    : "Kiểm tra số dư, nạp tiền và tra cứu các giao dịch gần đây."}
                 </p>
               </div>
               <span className="wallet-balance">
@@ -195,51 +265,139 @@ function WalletPage() {
               </span>
             </div>
 
-            <section
-              aria-labelledby="wallet-deposit-title"
-              className="wallet-deposit"
-            >
-              <div>
-                <p className="library-eyebrow">Nạp tiền vào ví</p>
-                <h2 id="wallet-deposit-title">Chọn số tiền cần nạp</h2>
-                <p>
-                  Mức nạp từ{" "}
-                  {formatWalletCurrency(WALLET_DEPOSIT_MIN)} đến{" "}
-                  {formatWalletCurrency(WALLET_DEPOSIT_MAX)}. Bạn sẽ được
-                  chuyển đến cổng thanh toán để xác nhận giao dịch.
-                </p>
-              </div>
-              <form onSubmit={handleDeposit}>
-                <label>
-                  Số tiền (VND)
-                  <input
-                    inputMode="numeric"
-                    max={WALLET_DEPOSIT_MAX}
-                    min={WALLET_DEPOSIT_MIN}
-                    onChange={(event) => {
-                      setAmount(event.target.value.replace(/\D/g, ""));
-                      setDepositError("");
-                    }}
-                    placeholder="Ví dụ: 100000"
-                    required
-                    type="text"
-                    value={amount}
-                  />
-                </label>
-                {depositError && (
-                  <p className="wallet-deposit__error" role="alert">
-                    {depositError}
+            {isInstructor ? (
+              <section
+                aria-labelledby="wallet-withdraw-title"
+                className="wallet-deposit"
+              >
+                <div>
+                  <p className="library-eyebrow">Rút doanh thu</p>
+                  <h2 id="wallet-withdraw-title">Chọn số tiền cần rút</h2>
+                  <p>
+                    Số tiền không được vượt quá số dư hiện có (
+                    {formatWalletCurrency(user?.balance)}).
                   </p>
+                </div>
+                <form onSubmit={handleWithdrawalRequest}>
+                  <label>
+                    Số tiền (VND)
+                    <input
+                      inputMode="numeric"
+                      max={Number.isFinite(Number(user?.balance)) ? user.balance : undefined}
+                      min="1"
+                      onChange={(event) => {
+                        setAmount(event.target.value.replace(/\D/g, ""));
+                        setDepositError("");
+                        setPendingWithdrawal(null);
+                      }}
+                      placeholder="Ví dụ: 100000"
+                      required
+                      type="text"
+                      value={amount}
+                    />
+                  </label>
+                  {depositError && (
+                    <p className="wallet-deposit__error" role="alert">
+                      {depositError}
+                    </p>
+                  )}
+                  {successMessage && (
+                    <p className="wallet-deposit__success" role="status">
+                      {successMessage}
+                    </p>
+                  )}
+                  <button
+                    className="library-primary-link"
+                    disabled={isSubmitting}
+                    type="submit"
+                  >
+                    Tiếp tục
+                  </button>
+                </form>
+                {pendingWithdrawal !== null && (
+                  <div
+                    aria-labelledby="wallet-withdraw-confirm-title"
+                    aria-modal="true"
+                    className="wallet-withdraw-confirm"
+                    role="alertdialog"
+                  >
+                    <h3 id="wallet-withdraw-confirm-title">
+                      Xác nhận yêu cầu rút tiền
+                    </h3>
+                    <p>
+                      Bạn muốn rút{" "}
+                      <strong>{formatWalletCurrency(pendingWithdrawal)}</strong>
+                      ?
+                    </p>
+                    <div className="wallet-withdraw-confirm__actions">
+                      <button
+                        disabled={isSubmitting}
+                        onClick={() => setPendingWithdrawal(null)}
+                        type="button"
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        className="library-primary-link"
+                        disabled={isSubmitting}
+                        onClick={handleWithdrawalConfirm}
+                        type="button"
+                      >
+                        {isSubmitting ? "Đang xử lý..." : "Xác nhận rút"}
+                      </button>
+                    </div>
+                  </div>
                 )}
-                <button
-                  className="library-primary-link"
-                  disabled={isSubmitting}
-                  type="submit"
-                >
-                  {isSubmitting ? "Đang chuyển đến cổng thanh toán..." : "Nạp tiền"}
-                </button>
-              </form>
-            </section>
+              </section>
+            ) : (
+              <section
+                aria-labelledby="wallet-deposit-title"
+                className="wallet-deposit"
+              >
+                <div>
+                  <p className="library-eyebrow">Nạp tiền vào ví</p>
+                  <h2 id="wallet-deposit-title">Chọn số tiền cần nạp</h2>
+                  <p>
+                    Mức nạp từ{" "}
+                    {formatWalletCurrency(WALLET_DEPOSIT_MIN)} đến{" "}
+                    {formatWalletCurrency(WALLET_DEPOSIT_MAX)}. Bạn sẽ được
+                    chuyển đến cổng thanh toán để xác nhận giao dịch.
+                  </p>
+                </div>
+                <form onSubmit={handleDeposit}>
+                  <label>
+                    Số tiền (VND)
+                    <input
+                      inputMode="numeric"
+                      max={WALLET_DEPOSIT_MAX}
+                      min={WALLET_DEPOSIT_MIN}
+                      onChange={(event) => {
+                        setAmount(event.target.value.replace(/\D/g, ""));
+                        setDepositError("");
+                      }}
+                      placeholder="Ví dụ: 100000"
+                      required
+                      type="text"
+                      value={amount}
+                    />
+                  </label>
+                  {depositError && (
+                    <p className="wallet-deposit__error" role="alert">
+                      {depositError}
+                    </p>
+                  )}
+                  <button
+                    className="library-primary-link"
+                    disabled={isSubmitting}
+                    type="submit"
+                  >
+                    {isSubmitting
+                      ? "Đang chuyển đến cổng thanh toán..."
+                      : "Nạp tiền"}
+                  </button>
+                </form>
+              </section>
+            )}
 
             <section
               aria-labelledby="wallet-transactions-title"
@@ -248,7 +406,9 @@ function WalletPage() {
               <div className="wallet-transactions__heading">
                 <div>
                   <p className="library-eyebrow">Lịch sử ví</p>
-                  <h2 id="wallet-transactions-title">Giao dịch của tôi</h2>
+                  <h2 id="wallet-transactions-title">
+                    {isInstructor ? "Giao dịch doanh thu" : "Giao dịch của tôi"}
+                  </h2>
                 </div>
                 <button
                   className="wallet-transactions__refresh"

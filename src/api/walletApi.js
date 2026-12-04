@@ -45,3 +45,12 @@ export async function createWalletDeposit(amount, returnUrl) {
   const response = await api.post("/balance/deposit", { amount, returnUrl });
   return response.data?.data ?? response.data;
 }
+
+export async function withdrawWallet(amount) {
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error("Số tiền rút phải là số nguyên dương.");
+  }
+
+  const response = await api.post("/balance/withdraw", { amount });
+  return response.data?.data ?? response.data;
+}
